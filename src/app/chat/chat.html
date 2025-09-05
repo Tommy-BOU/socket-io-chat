@@ -1,0 +1,50 @@
+<div [ngClass]="{ 'chat-wrap': true, 'dark-theme': darkTheme, 'light-theme': !darkTheme }">
+  <h1>Socket.IO Chat</h1>
+
+  <div class="toggle-container">
+    <p>toggle theme</p>
+    <label for="CHECK" class="toggle-capsule" id="toggle-capsule"  >
+      <input type="checkbox" class="hidden toggle" id="CHECK" [(ngModel)]="darkTheme" />
+      <div [ngClass]="{ 'toggle-capsule-left': !darkTheme, 'toggle-capsule-right': darkTheme }" id="theme-toggle"></div>
+    </label>
+  </div>
+
+  <section class="join" *ngIf="!joined">
+    <form [formGroup]="joinForm" (ngSubmit)="join()">
+      <input type="text" formControlName="pseudo" placeholder="Choose a nickname" />
+      <button type="submit" [disabled]="joinForm.invalid">Join</button>
+    </form>
+  </section>
+
+  <section class="room" *ngIf="joined">
+    <div class="sidebar">
+      <h3>Users ({{ users.length }})</h3>
+      <ul>
+        <li *ngFor="let u of users">{{ u }}</li>
+      </ul>
+      <button class="logout" (click)="doLogout()">Logout</button>
+    </div>
+
+    <div class="chat">
+      <div class="feed">
+        <div
+          *ngFor="let evt of feed"
+          class="evt"
+          [ngClass]="{ join: evt.status === 1, left: evt.status === 2 }"
+        >
+          <span class="meta" *ngIf="evt.status === 0">{{ evt.pseudo }}:</span>
+          <span class="sys" *ngIf="evt.status !== 0">{{ evt.pseudo }}</span>
+          <span class="msg">{{
+            evt.status === 0 ? evt.message : evt.status === 1 ? ' joined' : ' left '
+          }}</span>
+        </div>
+        <div #bottom></div>
+      </div>
+
+      <form class="composer" [formGroup]="msgForm" (ngSubmit)="send()">
+        <input type="text" formControlName="message" placeholder="Type a message" />
+        <button type="submit" [disabled]="msgForm.invalid">Send</button>
+      </form>
+    </div>
+  </section>
+</div>
